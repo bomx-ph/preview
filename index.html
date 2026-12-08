@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><meta name="robots" content="noindex"><title>BOM · Partners' Private Preview</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><meta name="robots" content="noindex"><title>BXM · Partners' Private Preview</title><link rel="icon" type="image/png" href="logo.png"><link rel="apple-touch-icon" href="logo.png">
 <style>
 :root{color-scheme:light;--gold:#E9C46A;--gold2:#B8860B;--ink:#151820;--mut:#5A6271;--bg:#EEF0F3;--card:#fff;--line:#E2E5EA;--grn:#1D7F47;--blue:#2D5DA8}
 *{box-sizing:border-box}button,input,textarea{font:inherit;color:var(--ink)}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -8,7 +8,7 @@
 .cap{font-size:12px;color:var(--mut);text-align:center;margin:0 0 8px}
 .phone{max-width:520px;margin:0 auto;min-height:100vh;background:#fff;position:relative}
 .scr{}
-.hd{background:#161A22;color:#fff;padding:14px 16px 12px}.hd .t{color:var(--gold);font-weight:800;letter-spacing:.3px;font-size:15px}.hd .s{font-size:11px;color:#C9CED8;margin-top:2px}
+.hd{background:#161A22;color:#fff;padding:14px 16px 12px;position:relative}.hd .lg{position:absolute;right:14px;top:12px;height:34px;width:auto}.hero .lg{display:block;height:64px;width:auto;margin:0 0 12px}.hd .t,.hd .s{padding-right:84px}.hd .t{color:var(--gold);font-weight:800;letter-spacing:.3px;font-size:15px}.hd .s{font-size:11px;color:#C9CED8;margin-top:2px}
 .hd .back{background:none;border:0;color:#fff!important;font-size:14px;padding:0;margin-bottom:6px;cursor:pointer}
 .strip{background:#F2B705;color:#1C1500;font-size:10.5px;font-weight:700;text-align:center;padding:3px}
 .pad{padding:14px 14px 90px}
@@ -62,7 +62,7 @@ var img=function(p){return IMG[p.imgId]?'img/'+IMG[p.imgId]+'.jpg':(p.imgId?'htt
 var uniq=function(a){return a.filter(function(x,i){return a.indexOf(x)===i})};
 var bikesOf=function(p){return uniq(p.combos.map(function(c){return c.bike}))};
 var colorsOf=function(p){return uniq(p.combos.map(function(c){return c.color}).filter(function(c){return c!=='—'}))};
-var hdr=function(t,s,back){return '<div class="hd">'+(back?'<button class="back" data-go="'+back+'">‹ Back</button>':'')+'<div class="t">'+t+'</div><div class="s">'+s+'</div></div><div class="strip">BY INVITATION ONLY · EXCLUSIVE DEALER GATHERING · DECEMBER 2026</div>'};
+var hdr=function(t,s,back){return '<div class="hd"><img class="lg" src="logo.png" alt="BXM Group">'+(back?'<button class="back" data-go="'+back+'">‹ Back</button>':'')+'<div class="t">'+t+'</div><div class="s">'+s+'</div></div><div class="strip">BY INVITATION ONLY · EXCLUSIVE DEALER GATHERING · DECEMBER 2026</div>'};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 function saveCart(){if(S.me)store('pp-cart-'+S.me.code,S.cart)}
 function cartQty(){return S.cart.reduce(function(s,l){return s+l.q},0)}
@@ -76,12 +76,12 @@ function call(fn,args,ok){S.busy=true;document.body.classList.add('busy');
   .then(function(x){clearTimeout(to);done();ok(x)})
   .catch(function(){clearTimeout(to);done();S.err='Connection problem. Please check your signal and try again.';render()})}
 function render(){var v=S.view,h='',d=S.me?S.me.name:'';
- if(v==='login'){h=hdr('PARTNERS’ PRIVATE PREVIEW','Private access for invited partners')+'<div class="pad"><div class="hero"><div style="font-size:11px;color:#C9CED8;letter-spacing:.5px">WELCOME, PARTNER</div><h1>Your private access</h1><p>Enter the partner code and PIN printed on your invitation.</p></div>'+
+ if(v==='login'){h=hdr('PARTNERS’ PRIVATE PREVIEW','Private access for invited partners')+'<div class="pad"><div class="hero"><img class="lg" src="logo.png" alt="BXM Group"><div style="font-size:11px;color:#C9CED8;letter-spacing:.5px">WELCOME, PARTNER</div><h1>Your private access</h1><p>Enter the partner code and PIN printed on your invitation.</p></div>'+
   (S.err?'<div class="err">'+esc(S.err)+'</div>':'')+
   '<label style="font-size:12px;color:var(--mut)">Partner code</label><input class="field" id="code" autocomplete="off" autocapitalize="characters" value="'+esc(PREFILL)+'" placeholder="BOM-P01">'+
   '<label style="font-size:12px;color:var(--mut)">PIN</label><input class="field" id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••">'+
   '<button class="btn gold" data-login>Enter</button><div style="font-size:12px;color:var(--mut);text-align:center;margin-top:12px">Lost your PIN? Ask your BOM agent.</div></div>'}
- if(v==='home'){h=hdr('PARTNERS’ PRIVATE PREVIEW','Prepared for '+esc(d))+'<div class="pad"><div class="hero"><div style="font-size:11px;color:#C9CED8;letter-spacing:.5px">WELCOME, PARTNER</div><h1>'+esc(d)+'</h1><p>Tonight you get first access to '+P.length+' Partner Picks, reserved for our invited partners before they open to all dealers.</p></div>'+
+ if(v==='home'){h=hdr('PARTNERS’ PRIVATE PREVIEW','Prepared for '+esc(d))+'<div class="pad"><div class="hero"><img class="lg" src="logo.png" alt="BXM Group"><div style="font-size:11px;color:#C9CED8;letter-spacing:.5px">WELCOME, PARTNER</div><h1>'+esc(d)+'</h1><p>Tonight you get first access to '+P.length+' Partner Picks, reserved for our invited partners before they open to all dealers.</p></div>'+
   '<button class="btn gold" data-go="list">See my Partner Picks</button><div style="height:10px"></div>'+
   (S.mine.length?'<button class="btn ghost" data-go="mine">My reservations ('+uniq(S.mine.map(function(m){return m.ref})).length+')</button><div style="height:10px"></div>':'')+
   '<div style="font-size:12px;color:var(--mut);text-align:center">'+(S.me.agent?'Your agent '+esc(S.me.agent)+' will':'Your BOM agent will')+' confirm every reservation tonight.</div></div>'}
