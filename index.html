@@ -20,7 +20,7 @@
 .pick img{width:84px;height:84px;object-fit:contain;background:#fafafa;border-radius:10px}
 .pick .n{font-weight:800;font-size:15px}.pick .c{color:var(--mut);font-size:11.5px}
 .badge{display:inline-block;background:var(--gold2);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;margin-top:4px}
-.dots{display:inline-flex;gap:3px;vertical-align:middle}.dots i{width:8px;height:8px;border-radius:50%;border:1px solid #C5CAD3;display:inline-block}.dots i.on{background:var(--grn);border-color:var(--grn)}
+.av{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;vertical-align:middle;margin-left:4px}.av.av1{background:#E3F4EA;color:#1D7F47}.av.av2{background:#FFF4D6;color:#7A5A00}.dots{display:inline-flex;gap:3px;vertical-align:middle}.dots i{width:8px;height:8px;border-radius:50%;border:1px solid #C5CAD3;display:inline-block}.dots i.on{background:var(--grn);border-color:var(--grn)}
 .big{width:100%;max-height:220px;object-fit:contain;background:#fafafa;border-radius:12px}
 h3{font-size:12px;letter-spacing:.4px;color:var(--mut);margin:16px 0 8px;text-transform:uppercase}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid #C9CED8;background:#fff;color:var(--ink);border-radius:99px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer}
@@ -56,8 +56,8 @@ var PREFILL=(new URLSearchParams(location.search).get('c')||'').toUpperCase().re
 var P=[], S={view:'login',pick:-1,bike:'',cart:[],me:null,token:'',mine:[],err:'',busy:false,ref:'',sub:''};
 var $=function(id){return document.getElementById(id)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
-var dots=function(t){return '<span class="dots" title="'+['None','Limited','Available','Plenty'][t]+'">'+[0,1,2].map(function(k){return '<i class="'+(k<t?'on':'')+'"></i>'}).join('')+'</span>'};
-var lvl=function(t){return ['None','Limited · reserve early','Available','Plenty'][t]};
+var dots=function(t){var a=t>=2;return '<span class="av '+(a?'av1':'av2')+'">'+(a?'Available':'Limited')+'</span>'};
+var lvl=function(t){return t>=2?'':' · reserve early'};
 var img=function(p){return IMG[p.imgId]?'img/'+IMG[p.imgId]+'.jpg':(p.imgId?'https://lh3.googleusercontent.com/d/'+p.imgId+'=w600':'')};
 var uniq=function(a){return a.filter(function(x,i){return a.indexOf(x)===i})};
 var bikesOf=function(p){return uniq(p.combos.map(function(c){return c.bike}))};
@@ -85,12 +85,12 @@ function render(){var v=S.view,h='',d=S.me?S.me.name:'';
   '<button class="btn gold" data-go="list">See my Partner Picks</button><div style="height:10px"></div>'+
   (S.mine.length?'<button class="btn ghost" data-go="mine">My reservations ('+uniq(S.mine.map(function(m){return m.ref})).length+')</button><div style="height:10px"></div>':'')+
   '<div style="font-size:12px;color:var(--mut);text-align:center">'+(S.me.agent?'Your agent '+esc(S.me.agent)+' will':'Your BOM agent will')+' confirm every reservation tonight.</div></div>'}
- if(v==='list'){h=hdr('PARTNER PICKS','First access · reserved for you','home')+'<div class="pad"><div class="legend">'+dots(3)+' Plenty '+dots(2)+' Available '+dots(1)+' Limited</div>'+P.map(function(p,i){return '<div class="pick" data-pick="'+i+'"><img src="'+img(p)+'" alt="" loading="lazy"><div style="flex:1"><div class="n">'+esc(p.design)+'</div><div class="c">'+esc(p.cat)+'</div><div class="c">'+bikesOf(p).length+' motorcycles · '+colorsOf(p).length+' colors</div><span class="badge">PARTNER PICK</span></div><div style="color:#B0B5BD;font-size:22px">›</div></div>'}).join('')+'</div>'}
+ if(v==='list'){h=hdr('PARTNER PICKS','First access · reserved for you','home')+'<div class="pad"><div class="legend">'+dots(2)+' '+dots(1)+' <span>Limited items are confirmed first come, first served</span></div>'+P.map(function(p,i){return '<div class="pick" data-pick="'+i+'"><img src="'+img(p)+'" alt="" loading="lazy"><div style="flex:1"><div class="n">'+esc(p.design)+'</div><div class="c">'+esc(p.cat)+'</div><div class="c">'+bikesOf(p).length+' motorcycles · '+colorsOf(p).length+' colors</div><span class="badge">PARTNER PICK</span></div><div style="color:#B0B5BD;font-size:22px">›</div></div>'}).join('')+'</div>'}
  if(v==='pick'){var p=P[S.pick],bks=bikesOf(p);if(!S.bike||bks.indexOf(S.bike)<0)S.bike=bks[0];
   var rows=p.combos.filter(function(c){return c.bike===S.bike});
   h=hdr(esc(p.design),esc(p.cat)+' · Partner Pick','list')+'<div class="pad"><img class="big" src="'+img(p)+'" alt="">'+
   '<h3>1 · Your motorcycle</h3><div class="chips">'+bks.map(function(b){return '<button class="chip '+(b===S.bike?'on':'')+'" data-bike="'+esc(b)+'">'+esc(b)+'</button>'}).join('')+'</div>'+
-  '<h3>2 · Color and quantity</h3>'+rows.map(function(c){var inC=S.cart.filter(function(l){return l.code===c.code})[0];return '<div class="row"><div class="g"><div style="font-weight:700">'+esc(c.color==='—'?'Standard':c.color)+' '+dots(c.tier)+'</div><div class="code">'+esc(c.code)+' · '+lvl(c.tier)+'</div><div class="nm">'+esc(c.name)+'</div></div>'+
+  '<h3>2 · Color and quantity</h3>'+rows.map(function(c){var inC=S.cart.filter(function(l){return l.code===c.code})[0];return '<div class="row"><div class="g"><div style="font-weight:700">'+esc(c.color==='—'?'Standard':c.color)+' '+dots(c.tier)+'</div><div class="code">'+esc(c.code)+lvl(c.tier)+'</div><div class="nm">'+esc(c.name)+'</div></div>'+
    '<div class="step"><button data-dec="'+esc(c.code)+'">−</button><input inputmode="numeric" data-qty="'+esc(c.code)+'" value="'+(inC?inC.q:0)+'" aria-label="Quantity"><button data-inc="'+esc(c.code)+'">+</button></div></div>'}).join('')+
   '<div style="font-size:11.5px;color:var(--mut);margin-top:6px">Quantities go straight to your reservation. Limited items are confirmed first come, first served.</div></div>'}
  if(v==='cart'){h=hdr('MY RESERVATION',esc(d),'list')+'<div class="pad">'+(S.err?'<div class="err">'+esc(S.err)+'</div>':'')+(S.cart.length?S.cart.map(function(l,i){return '<div class="line"><div style="flex:1"><div style="font-weight:700">'+esc(l.design)+' · '+esc(l.bike)+'</div><div style="font-size:12px;color:var(--mut)">'+esc(l.color==='—'?'Standard':l.color)+' · <span style="font-family:ui-monospace,monospace">'+esc(l.code)+'</span></div></div><div style="font-weight:800;font-size:16px">'+l.q+'</div><button class="x" data-rm="'+i+'" aria-label="Remove">×</button></div>'}).join('')+
