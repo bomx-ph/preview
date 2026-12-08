@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Partners' Private Preview · Live</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0d0f14;color:#fff;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:1100px;margin:0 auto;padding:4vh 4vw}
+.tag{display:inline-block;background:#F2B705;color:#1C1500;font-weight:800;font-size:13px;padding:3px 12px;border-radius:99px;letter-spacing:.5px}
+h1{margin:10px 0 2px;color:#E9C46A;font-size:clamp(28px,4.5vw,56px);letter-spacing:.5px}
+.sub{color:#AEB4BF;font-size:clamp(13px,1.4vw,18px);margin-bottom:3vh}
+.kp{display:flex;gap:2vw;margin-bottom:3vh}.kp div{flex:1;background:#1a1e27;border-radius:18px;padding:2.4vh 2vw}
+.kp b{display:block;font-size:clamp(44px,8vw,110px);line-height:1}.kp span{color:#AEB4BF;font-size:clamp(13px,1.4vw,18px)}
+.cols{display:flex;gap:3vw;flex-wrap:wrap}.cols>div{flex:1;min-width:280px}
+h2{color:#AEB4BF;font-size:14px;letter-spacing:1px;margin:0 0 10px}
+.bar{margin:10px 0}.bar .l{display:flex;justify-content:space-between;font-size:clamp(14px,1.6vw,20px)}
+.bar .t{height:12px;background:#1a1e27;border-radius:8px;overflow:hidden;margin-top:4px}.bar .t i{display:block;height:100%;background:linear-gradient(90deg,#B8860B,#E9C46A);transition:width .6s}
+.feed div{padding:8px 0;border-top:1px solid #222733;color:#C9CED8;font-size:clamp(13px,1.4vw,18px)}
+.empty{color:#AEB4BF}
+</style></head><body><div class="w">
+<span class="tag">LIVE</span><h1>PARTNER RESERVATIONS</h1>
+<div class="sub">Partners' Private Preview · by invitation only</div>
+<div class="kp"><div><b id="kP">0</b><span>partners reserved</span></div><div><b id="kQ">0</b><span>pieces reserved</span></div></div>
+<div class="cols"><div><h2>MOST RESERVED PICKS</h2><div id="bars"><div class="empty">Waiting for the first reservation…</div></div></div>
+<div><h2>JUST RESERVED</h2><div class="feed" id="feed"></div></div></div>
+</div>
+<script>
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+function show(r){document.getElementById('kP').textContent=r.partners;document.getElementById('kQ').textContent=r.pieces;
+ var mx=Math.max.apply(null,[1].concat(r.byDesign.map(function(a){return a[1]})));
+ if(r.byDesign.length)document.getElementById('bars').innerHTML=r.byDesign.slice(0,8).map(function(a){return '<div class="bar"><div class="l"><span>'+esc(a[0])+'</span><b>'+a[1]+' pcs</b></div><div class="t"><i style="width:'+(a[1]/mx*100)+'%"></i></div></div>'}).join('');
+ document.getElementById('feed').innerHTML=r.feed.map(function(f){return '<div>A partner reserved '+esc(f)+'</div>'}).join('')}
+var API='https://script.google.com/macros/s/AKfycbzSrRnqkFTsQntXwr9kZn_YsdWdJUJ-hsEjtpVquEoLLNqWTOxjm7NKCp18BH3S7RzSYA/exec';
+function poll(){fetch(API+'?action=tally',{credentials:'omit',redirect:'follow'}).then(function(r){return r.json()}).then(function(r){show(r);setTimeout(poll,10000)}).catch(function(){setTimeout(poll,15000)})}
+poll();
+</script></body></html>
