@@ -27,7 +27,7 @@ h3{font-size:12px;letter-spacing:.4px;color:var(--mut);margin:16px 0 8px;text-tr
 .chip.on{background:#161A22;color:#fff!important;border-color:#161A22}
 .row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:#fff}
 .row .g{flex:1;min-width:0}.row .code{font:11px ui-monospace,Menlo,Consolas,monospace;color:var(--mut)}.row .nm{font-size:11px;color:var(--mut)}
-.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}.step button{width:34px;height:34px;border:0;background:#F1F2F5;color:var(--ink);font-weight:700;font-size:18px;cursor:pointer}.step input{width:44px;height:34px;border:0;background:#fff;color:var(--ink);text-align:center;font:600 15px system-ui}
+.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}.step button{width:34px;height:34px;border:0;background:#F1F2F5;color:var(--ink);font-weight:700;font-size:18px;cursor:pointer}.qq{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.qq button{border:1px solid #C9CED8;background:#fff;color:var(--ink);border-radius:8px;padding:6px 9px;font-size:12px;font-weight:700;cursor:pointer;min-width:42px}.qq button.on{background:#161A22;color:#fff!important;border-color:#161A22}.step input{width:56px;height:34px;border:0;background:#fff;color:var(--ink);text-align:center;font:600 15px system-ui}
 .cart{position:fixed;max-width:500px;margin:0 auto;left:10px;right:10px;bottom:10px;background:#161A22;color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 20px rgba(0,0,0,.25);cursor:pointer}
 .cart .ct{flex:1;font-weight:600}.cart .go{color:var(--gold);font-weight:800}
 .legend{font-size:11px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 2px}
@@ -90,7 +90,7 @@ function render(){var v=S.view,h='',d=S.me?S.me.name:'';
   var rows=p.combos.filter(function(c){return c.bike===S.bike});
   h=hdr('PICK '+(S.pick+1)+' · '+esc(p.design),esc(p.cat)+' · Partner Pick '+(S.pick+1)+' of '+P.length,'list')+'<div class="pad"><img class="big" src="'+img(p)+'" alt="">'+
   '<h3>1 · Your motorcycle</h3><div class="chips">'+bks.map(function(b){return '<button class="chip '+(b===S.bike?'on':'')+'" data-bike="'+esc(b)+'">'+esc(b)+'</button>'}).join('')+'</div>'+
-  '<h3>2 · Color and quantity</h3>'+rows.map(function(c){var inC=S.cart.filter(function(l){return l.code===c.code})[0];return '<div class="row"><div class="g"><div style="font-weight:700">'+esc(c.color==='—'?'Standard':c.color)+' '+dots(c.tier)+'</div><div class="code">'+esc(c.code)+lvl(c.tier)+'</div><div class="nm">'+esc(c.name)+'</div></div>'+
+  '<h3>2 · Color and quantity</h3>'+rows.map(function(c){var inC=S.cart.filter(function(l){return l.code===c.code})[0];return '<div class="row"><div class="g"><div style="font-weight:700">'+esc(c.color==='—'?'Standard':c.color)+' '+dots(c.tier)+'</div><div class="code">'+esc(c.code)+lvl(c.tier)+'</div><div class="nm">'+esc(c.name)+'</div><div class="qq">'+[20,50,100,200,500,1000].map(function(n){return '<button data-qq="'+n+'" data-qc="'+esc(c.code)+'" class="'+(inC&&inC.q===n?'on':'')+'">'+n+'</button>'}).join('')+'</div></div>'+
    '<div class="step"><button data-dec="'+esc(c.code)+'">−</button><input inputmode="numeric" data-qty="'+esc(c.code)+'" value="'+(inC?inC.q:0)+'" aria-label="Quantity"><button data-inc="'+esc(c.code)+'">+</button></div></div>'}).join('')+
   '<div style="font-size:11.5px;color:var(--mut);margin-top:6px">Quantities go straight to your reservation. Limited items are confirmed first come, first served.</div></div>'}
  if(v==='cart'){h=hdr('MY RESERVATION',esc(d),'list')+'<div class="pad">'+(S.err?'<div class="err">'+esc(S.err)+'</div>':'')+(S.cart.length?S.cart.map(function(l,i){return '<div class="line"><div style="flex:1"><div style="font-weight:700">'+esc(l.design)+' · '+esc(l.bike)+'</div><div style="font-size:12px;color:var(--mut)">'+esc(l.color==='—'?'Standard':l.color)+' · <span style="font-family:ui-monospace,monospace">'+esc(l.code)+'</span></div></div><div style="font-weight:800;font-size:16px">'+l.q+'</div><button class="x" data-rm="'+i+'" aria-label="Remove">×</button></div>'}).join('')+
@@ -132,9 +132,9 @@ function dlPdf(){if(!S.me||!S.mine.length)return;var btn=document.querySelector(
 function bar(){var q=cartQty(),v=S.view,show=q&&v!=='cart'&&v!=='ok'&&v!=='login'&&v!=='mine',cb=$('cartbar'),txt='My reservation · '+S.cart.length+' item'+(S.cart.length===1?'':'s')+' · '+q+' pcs';
  if(!show){cb.innerHTML='';return}var ct=cb.querySelector('.ct');if(ct){ct.textContent=txt;return}
  cb.innerHTML='<div class="cart" data-go="cart"><span class="ct">'+txt+'</span><span class="go">Review ›</span></div>'}
-function setQty(code,q){q=Math.max(0,Math.min(999,parseInt(q,10)||0));var p=P[S.pick],c=p.combos.filter(function(x){return x.code===code})[0],l=S.cart.filter(function(x){return x.code===code})[0];
+function setQty(code,q){q=Math.max(0,Math.min(9999,parseInt(q,10)||0));var p=P[S.pick],c=p.combos.filter(function(x){return x.code===code})[0],l=S.cart.filter(function(x){return x.code===code})[0];
  if(q===0)S.cart=S.cart.filter(function(x){return x.code!==code});else if(l)l.q=q;else S.cart.push({code:code,q:q,design:p.design,bike:c.bike,color:c.color});
- var inp=document.querySelector('[data-qty="'+code+'"]');if(inp&&String(inp.value)!==String(q))inp.value=q;S.sub='';saveCart();bar()}
+ [].forEach.call(document.querySelectorAll('[data-qc="'+code+'"]'),function(b){b.className=(+b.dataset.qq===q?'on':'')});var inp=document.querySelector('[data-qty="'+code+'"]');if(inp&&String(inp.value)!==String(q))inp.value=q;S.sub='';saveCart();bar()}
 function doLogin(){var code=$('code').value,pin=$('pin').value;S.err='';
  call('login',[code,pin],function(r){if(!r.ok){S.err=r.msg;render();var c=$('pin');if(c)c.focus();return}
   S.token=r.token;P=r.picks;S.me={code:String(code).trim().toUpperCase().replace(/[^A-Z0-9]/g,''),name:r.name,agent:r.agent};S.mine=r.mine||[];S.cart=store('pp-cart-'+S.me.code)||[];store('pp-sess',{token:S.token,me:S.me,picks:P,mine:S.mine,t:Date.now()});S.view='home';goPick();render()})}
@@ -142,7 +142,8 @@ function doSubmit(){if(S.busy)return;if(!S.sub)S.sub=newSub();var note=($('note'
  call('reserve',[S.token,S.cart.map(function(l){return {code:l.code,q:l.q}}),note,S.sub],function(r){
   if(!r.ok){S.err=r.msg;if(r.relogin){S.view='login';store('pp-sess',null)}render();return}
   S.ref=r.ref;if(r.mine)S.mine=r.mine;var ss=store('pp-sess');if(ss){ss.mine=S.mine;store('pp-sess',ss)}S.cart=[];S.sub='';saveCart();S.view='ok';render()})}
-document.addEventListener('click',function(e){var t=e.target.closest('[data-go],[data-pick],[data-bike],[data-inc],[data-dec],[data-rm],[data-submit],[data-login],[data-switch],[data-pdf]');if(!t||S.busy)return;
+document.addEventListener('click',function(e){var t=e.target.closest('[data-go],[data-pick],[data-bike],[data-inc],[data-dec],[data-rm],[data-submit],[data-login],[data-switch],[data-pdf],[data-qq]');if(!t||S.busy)return;
+ if(t.dataset.qq!==undefined){setQty(t.dataset.qc,+t.dataset.qq);return}
  if(t.dataset.pdf!==undefined){S.err='';dlPdf();return}
  if(t.dataset.switch!==undefined){store('pp-sess',null);S.me=null;S.token='';S.cart=[];S.mine=[];PREFILL='';S.view='login';render();return}
  if(t.dataset.login!==undefined){doLogin();return}
