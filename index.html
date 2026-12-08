@@ -52,7 +52,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px;
 <script>
 var API='https://script.google.com/macros/s/AKfycbzSrRnqkFTsQntXwr9kZn_YsdWdJUJ-hsEjtpVquEoLLNqWTOxjm7NKCp18BH3S7RzSYA/exec';
 var IMG={};
-var PREFILL=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,20);
+var QS=new URLSearchParams(location.search);var PREFILL=(QS.get('c')||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,20);var GOTO=parseInt(QS.get('p'),10)||0;
 var P=[], S={view:'login',pick:-1,bike:'',cart:[],me:null,token:'',mine:[],err:'',busy:false,ref:'',sub:''};
 var $=function(id){return document.getElementById(id)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
@@ -78,17 +78,17 @@ function call(fn,args,ok){S.busy=true;document.body.classList.add('busy');
 function render(){var v=S.view,h='',d=S.me?S.me.name:'';
  if(v==='login'){h=hdr('PARTNERS’ PRIVATE PREVIEW','Private access for invited partners')+'<div class="pad"><div class="hero"><img class="lg" src="logo.png" alt="BXM Group"><div style="font-size:11px;color:#C9CED8;letter-spacing:.5px">WELCOME, PARTNER</div><h1>Your private access</h1><p>Enter the partner code and PIN printed on your invitation.</p></div>'+
   (S.err?'<div class="err">'+esc(S.err)+'</div>':'')+
-  '<label style="font-size:12px;color:var(--mut)">Partner code</label><input class="field" id="code" autocomplete="off" autocapitalize="characters" value="'+esc(PREFILL)+'" placeholder="BOM-P01">'+
+  '<label style="font-size:12px;color:var(--mut)">Partner code</label><input class="field" id="code" autocomplete="off" autocapitalize="characters" value="'+esc(PREFILL)+'" placeholder="e.g. XAVERY">'+
   '<label style="font-size:12px;color:var(--mut)">PIN</label><input class="field" id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••">'+
   '<button class="btn gold" data-login>Enter</button><div style="font-size:12px;color:var(--mut);text-align:center;margin-top:12px">Lost your PIN? Ask your BOM agent.</div></div>'}
  if(v==='home'){h=hdr('PARTNERS’ PRIVATE PREVIEW','Prepared for '+esc(d))+'<div class="pad"><div class="hero"><img class="lg" src="logo.png" alt="BXM Group"><div style="font-size:11px;color:#C9CED8;letter-spacing:.5px">WELCOME, PARTNER</div><h1>'+esc(d)+'</h1><p>Tonight you get first access to '+P.length+' Partner Picks, reserved for our invited partners before they open to all dealers.</p></div>'+
   '<button class="btn gold" data-go="list">See my Partner Picks</button><div style="height:10px"></div>'+
   (S.mine.length?'<button class="btn ghost" data-go="mine">My reservations ('+uniq(S.mine.map(function(m){return m.ref})).length+')</button><div style="height:10px"></div>':'')+
-  '<div style="font-size:12px;color:var(--mut);text-align:center">'+(S.me.agent?'Your agent '+esc(S.me.agent)+' will':'Your BOM agent will')+' confirm every reservation tonight.</div></div>'}
- if(v==='list'){h=hdr('PARTNER PICKS','First access · reserved for you','home')+'<div class="pad"><div class="legend">'+dots(2)+' '+dots(1)+' <span>Limited items are confirmed first come, first served</span></div>'+P.map(function(p,i){return '<div class="pick" data-pick="'+i+'"><img src="'+img(p)+'" alt="" loading="lazy"><div style="flex:1"><div class="n">'+esc(p.design)+'</div><div class="c">'+esc(p.cat)+'</div><div class="c">'+bikesOf(p).length+' motorcycles · '+colorsOf(p).length+' colors</div><span class="badge">PARTNER PICK</span></div><div style="color:#B0B5BD;font-size:22px">›</div></div>'}).join('')+'</div>'}
+  '<div style="font-size:12px;color:var(--mut);text-align:center">'+(S.me.agent?'Your agent '+esc(S.me.agent)+' will':'Your BOM agent will')+' confirm every reservation tonight.</div><div style="text-align:center;margin-top:14px"><button data-switch style="background:none;border:0;color:var(--mut);text-decoration:underline;font-size:12px;cursor:pointer">Not '+esc(d)+'? Switch partner</button></div></div>'}
+ if(v==='list'){h=hdr('PARTNER PICKS','First access · reserved for you','home')+'<div class="pad"><div class="legend">'+dots(2)+' '+dots(1)+' <span>Limited items are confirmed first come, first served</span></div>'+P.map(function(p,i){return '<div class="pick" data-pick="'+i+'"><img src="'+img(p)+'" alt="" loading="lazy"><div style="flex:1"><div class="n">'+esc(p.design)+'</div><div class="c">'+esc(p.cat)+'</div><div class="c">'+bikesOf(p).length+' motorcycles · '+colorsOf(p).length+' colors</div><span class="badge">PICK '+(i+1)+' OF '+P.length+'</span></div><div style="color:#B0B5BD;font-size:22px">›</div></div>'}).join('')+'</div>'}
  if(v==='pick'){var p=P[S.pick],bks=bikesOf(p);if(!S.bike||bks.indexOf(S.bike)<0)S.bike=bks[0];
   var rows=p.combos.filter(function(c){return c.bike===S.bike});
-  h=hdr(esc(p.design),esc(p.cat)+' · Partner Pick','list')+'<div class="pad"><img class="big" src="'+img(p)+'" alt="">'+
+  h=hdr('PICK '+(S.pick+1)+' · '+esc(p.design),esc(p.cat)+' · Partner Pick '+(S.pick+1)+' of '+P.length,'list')+'<div class="pad"><img class="big" src="'+img(p)+'" alt="">'+
   '<h3>1 · Your motorcycle</h3><div class="chips">'+bks.map(function(b){return '<button class="chip '+(b===S.bike?'on':'')+'" data-bike="'+esc(b)+'">'+esc(b)+'</button>'}).join('')+'</div>'+
   '<h3>2 · Color and quantity</h3>'+rows.map(function(c){var inC=S.cart.filter(function(l){return l.code===c.code})[0];return '<div class="row"><div class="g"><div style="font-weight:700">'+esc(c.color==='—'?'Standard':c.color)+' '+dots(c.tier)+'</div><div class="code">'+esc(c.code)+lvl(c.tier)+'</div><div class="nm">'+esc(c.name)+'</div></div>'+
    '<div class="step"><button data-dec="'+esc(c.code)+'">−</button><input inputmode="numeric" data-qty="'+esc(c.code)+'" value="'+(inC?inC.q:0)+'" aria-label="Quantity"><button data-inc="'+esc(c.code)+'">+</button></div></div>'}).join('')+
@@ -106,12 +106,13 @@ function setQty(code,q){q=Math.max(0,Math.min(999,parseInt(q,10)||0));var p=P[S.
  var inp=document.querySelector('[data-qty="'+code+'"]');if(inp&&String(inp.value)!==String(q))inp.value=q;S.sub='';saveCart();bar()}
 function doLogin(){var code=$('code').value,pin=$('pin').value;S.err='';
  call('login',[code,pin],function(r){if(!r.ok){S.err=r.msg;render();var c=$('pin');if(c)c.focus();return}
-  S.token=r.token;P=r.picks;S.me={code:String(code).trim().toUpperCase(),name:r.name,agent:r.agent};S.mine=r.mine||[];S.cart=store('pp-cart-'+S.me.code)||[];S.view='home';render()})}
+  S.token=r.token;P=r.picks;S.me={code:String(code).trim().toUpperCase().replace(/[^A-Z0-9]/g,''),name:r.name,agent:r.agent};S.mine=r.mine||[];S.cart=store('pp-cart-'+S.me.code)||[];store('pp-sess',{token:S.token,me:S.me,picks:P,mine:S.mine,t:Date.now()});S.view='home';goPick();render()})}
 function doSubmit(){if(S.busy)return;if(!S.sub)S.sub=newSub();var note=($('note')||{}).value||'';S.err='';
  call('reserve',[S.token,S.cart.map(function(l){return {code:l.code,q:l.q}}),note,S.sub],function(r){
-  if(!r.ok){S.err=r.msg;if(r.relogin){S.view='login'}render();return}
-  S.ref=r.ref;if(r.mine)S.mine=r.mine;S.cart=[];S.sub='';saveCart();S.view='ok';render()})}
-document.addEventListener('click',function(e){var t=e.target.closest('[data-go],[data-pick],[data-bike],[data-inc],[data-dec],[data-rm],[data-submit],[data-login]');if(!t||S.busy)return;
+  if(!r.ok){S.err=r.msg;if(r.relogin){S.view='login';store('pp-sess',null)}render();return}
+  S.ref=r.ref;if(r.mine)S.mine=r.mine;var ss=store('pp-sess');if(ss){ss.mine=S.mine;store('pp-sess',ss)}S.cart=[];S.sub='';saveCart();S.view='ok';render()})}
+document.addEventListener('click',function(e){var t=e.target.closest('[data-go],[data-pick],[data-bike],[data-inc],[data-dec],[data-rm],[data-submit],[data-login],[data-switch]');if(!t||S.busy)return;
+ if(t.dataset.switch!==undefined){store('pp-sess',null);S.me=null;S.token='';S.cart=[];S.mine=[];PREFILL='';S.view='login';render();return}
  if(t.dataset.login!==undefined){doLogin();return}
  if(t.dataset.go){S.err='';S.view=t.dataset.go;render();return}
  if(t.dataset.pick!==undefined){S.pick=+t.dataset.pick;S.bike='';S.view='pick';render();return}
@@ -122,5 +123,7 @@ document.addEventListener('click',function(e){var t=e.target.closest('[data-go],
  if(t.dataset.submit!==undefined)doSubmit()});
 document.addEventListener('change',function(e){var t=e.target;if(t.dataset&&t.dataset.qty)setQty(t.dataset.qty,t.value)});
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&S.view==='login'&&(e.target.id==='pin'||e.target.id==='code'))doLogin()});
-render();if(PREFILL){var pn=$('pin');if(pn)pn.focus()}
+function goPick(){if(GOTO>=1&&GOTO<=P.length){S.pick=GOTO-1;S.bike='';S.view='pick';GOTO=0;try{history.replaceState(null,'',location.pathname+(S.me?'?c='+encodeURIComponent(S.me.code):''))}catch(e){}}}
+(function(){var ss=store('pp-sess');if(ss&&ss.token&&ss.me&&ss.picks&&Date.now()-ss.t<5.5*3600e3&&(!PREFILL||PREFILL.replace(/[^A-Z0-9]/g,'')===ss.me.code)){S.token=ss.token;S.me=ss.me;P=ss.picks;S.mine=ss.mine||[];S.cart=store('pp-cart-'+S.me.code)||[];S.view='home';goPick()}})();
+render();if(S.view==='login'&&PREFILL){var pn=$('pin');if(pn)pn.focus()}
 </script></body></html>
